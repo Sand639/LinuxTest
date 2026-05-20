@@ -1,0 +1,26 @@
+name: Rocky監視ネコ 定期報告
+
+# いつ実行するか
+on:
+  schedule:
+    - cron: '0 0 * * *' # 毎日日本時間の朝9時に実行
+  workflow_dispatch:    # ★手動で今すぐ実行するための魔法のボタン
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: 状況を計算してDiscordに送信
+      env:
+        DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      run: |
+        JSON_PAYLOAD=$(cat <<EOF
+        {
+          "username": "クラウド監視ネコ",
+          "content": "ニャー！クラウド上のLinuxから報告だニャ🐾\nマスター、今日も1日ゲーム開発がんばるニャ！"
+        }
+        EOF
+        )
+        
+        curl -H "Content-Type: application/json" -X POST -d "$JSON_PAYLOAD" $DISCORD_WEBHOOK_URL
